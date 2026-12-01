@@ -35,7 +35,12 @@ jobs:
           rm -rf "$OUT"; mkdir -p "$OUT"
           INC=(-I"Source Code" -Itests)
           SOURCES=()
+          # The sources with no drawing calls in them. Keep this in step with
+          # "sources" in the superproject's coverage/hills.json.
           SOURCES+=("Source Code/Camera.m")
+          SOURCES+=("Source Code/HeightField.m")
+          SOURCES+=("Source Code/HillsMatrix.c")
+          SOURCES+=("Source Code/SkyDome.m")
           while IFS= read -r f; do SOURCES+=("$f"); done < <(find tests -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.m" -o -name "*.mm" \) | sort)
           [ ${#SOURCES[@]} -gt 0 ] || { echo "no sources found" >&2; exit 1; }
           n=0
@@ -48,19 +53,19 @@ jobs:
               *)    xcrun clang++ -std=c++17                  "${INC[@]}" -c "$src" -o "$OUT/$n.o" ;;
             esac
           done
-          xcrun clang++ "$OUT"/*.o -framework Foundation -framework OpenGL -o "$OUT/tests"
+          xcrun clang++ "$OUT"/*.o -framework Foundation -framework AppKit -o "$OUT/tests"
           "$OUT/tests"
 
-      # The suite above compiles Camera.m plus the drivers and never opens the
+      # The suite above compiles four source files plus the drivers and never opens the
       # Xcode project, so until this step existed a completely broken Release
       # build stayed green. That is not hypothetical: every target once failed on
       # the removed libarclite, and hills failed again underneath that on a
       # missing AGL framework. Both went unnoticed through the whole of phase 1,
       # because nothing in CI had ever built a screen saver.
       #
-      # hills is the repo where this matters most. Its testable scope is one
-      # file, so the clang suite above covers 191 of 2849 lines of Objective-C --
-      # everything else reaches CI only through this step.
+      # hills is the repo where this matters most. Its testable scope is the
+      # geometry and the matrices; the renderer, both hosts and all of the
+      # interface reach CI only through this step.
       #
       # Both targets, because they have separate signing settings and only the
       # app carries ENABLE_HARDENED_RUNTIME. Both configurations too: Debug

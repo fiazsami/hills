@@ -15,6 +15,7 @@
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #import <Cocoa/Cocoa.h>
+#import <simd/simd.h>
 
 // cartesian coordinate system
 typedef struct
@@ -47,6 +48,9 @@ typedef struct
 - (void) setDistance:(float)distance;
 - (float) getXDegrees;
 - (float) getYDegrees;
-- (void) render;
+
+// The view transform: what gluLookAt would multiply onto the modelview stack
+// for this position and look-at point, with +y up.
+- (matrix_float4x4) viewMatrix;
 
 @end

@@ -54,7 +54,7 @@ static NSInteger CompareDisplayModes(id arg1, id arg2, void *context);
 	[mLookAheadTextField setStringValue:[NSString stringWithFormat:@"%.2f ", lookahead]];
 	[mLookAheadSlider setFloatValue:lookahead];
 
-	GLsizei gridsize = (GLsizei)[[NSUserDefaults standardUserDefaults] integerForKey:GRID_SIZE_KEY];
+	int gridsize = (int)[[NSUserDefaults standardUserDefaults] integerForKey:GRID_SIZE_KEY];
 	[mGridSizeTextField setIntValue:gridsize];
 	[mGridSizeSlider setIntValue:gridsize];
 
@@ -321,10 +321,10 @@ static NSInteger CompareDisplayModes(id arg1, id arg2, void *context);
 	NSArray *fogcol_array = [base_defaults objectForKey:FOG_COLOUR_KEY];
 	[[NSUserDefaults standardUserDefaults] setObject:fogcol_array forKey:FOG_COLOUR_KEY];
 	
-	GLfloat red = [[fogcol_array objectAtIndex:0] floatValue];
-	GLfloat green = [[fogcol_array objectAtIndex:1] floatValue];
-	GLfloat blue = [[fogcol_array objectAtIndex:2] floatValue];
-	GLfloat alpha = [[fogcol_array objectAtIndex:3] floatValue];
+	float red = [[fogcol_array objectAtIndex:0] floatValue];
+	float green = [[fogcol_array objectAtIndex:1] floatValue];
+	float blue = [[fogcol_array objectAtIndex:2] floatValue];
+	float alpha = [[fogcol_array objectAtIndex:3] floatValue];
 	[[mHillsOpenGLView getScene]  setFogColour_red:red green:green blue:blue alpha:alpha];
 
 	// Update the controls

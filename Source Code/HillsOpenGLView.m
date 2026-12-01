@@ -20,6 +20,7 @@
 
 #import "HillsOpenGLView.h"
 #import "Scene.h"
+#import "HillsGLRenderer.h"
 #import "Camera.h"
 
 @implementation HillsOpenGLView
@@ -66,6 +67,7 @@
     if (self)
 	{
         scene = [[Scene alloc] init];
+        renderer = [[HillsGLRenderer alloc] init];
 		
 		[scene setWireFrame:mWireFrame];
 		self.wantsBestResolutionOpenGLSurface = YES;
@@ -79,6 +81,16 @@
     return scene;
 }
 
+- (void)setViewportRect:(NSRect)bounds
+{
+	[renderer setViewportRect:bounds];
+}
+
+- (void)renderScene
+{
+	[renderer renderScene:scene];
+}
+
 - (void) drawRect:(NSRect)aRect
 {
 	if(mRender)
@@ -90,7 +102,7 @@
 			mFirstDraw = false;
 		}
 		
-		[scene render];
+		[self renderScene];
 	}
 	else
 	{
@@ -105,7 +117,7 @@
 {
 	[super reshape];
 
-	// Make the context current before touching GL. -[Scene setViewportRect:]
+	// Make the context current before touching GL. -[HillsGLRenderer setViewportRect:]
 	// calls glViewport immediately rather than storing the rect, so it acts on
 	// whatever context happens to be current. reshape can run before this view
 	// has a context -- the host builds the view and sizes it afterwards -- and
@@ -114,9 +126,9 @@
 	// by computing the viewport in setFrameSize: themselves.
 	[[self openGLContext] makeCurrentContext];
 	if ([self respondsToSelector:@selector(convertRectToBacking:)] && self.wantsBestResolutionOpenGLSurface)	// on Lion & later, if best resolution is on, then we need to convert our rect for glViewport()
-		[scene setViewportRect:[self convertRectToBacking:self.bounds]];
+		[self setViewportRect:[self convertRectToBacking:self.bounds]];
 	else
-		[scene setViewportRect:[self bounds]];
+		[self setViewportRect:[self bounds]];
 }
 
 - (BOOL) acceptsFirstResponder

@@ -15,7 +15,7 @@
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #import "Camera.h"
-#import <OpenGL/glu.h>
+#import "HillsMatrix.h"
 
 #define	deg2rad(x) ((x)*0.0174532925194f)
 #define	rad2deg(x) ((x)*57.295779514719f)
@@ -181,11 +181,11 @@ FOUNDATION_STATIC_INLINE CVector vectorScale(const float scale, const CVector cv
 	mPosition = vectorAdd(sphericalToCartesian(newPos), mLookAt);
 }
 
-- (void) render
+- (matrix_float4x4) viewMatrix
 {
-    gluLookAt( mPosition.x, mPosition.y, mPosition.z,
-               mLookAt.x, mLookAt.y, mLookAt.z,
-               0.0f, 1.0f, 0.0f);
+	return HillsLookAt(simd_make_float3(mPosition.x, mPosition.y, mPosition.z),
+					   simd_make_float3(mLookAt.x, mLookAt.y, mLookAt.z),
+					   simd_make_float3(0.0f, 1.0f, 0.0f));
 }
 
 @end

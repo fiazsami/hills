@@ -15,11 +15,29 @@
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #import <Cocoa/Cocoa.h>
-#import <OpenGL/gl.h>
+#import <simd/simd.h>
 
 @class HeightField;
 @class Camera;
 @class SkyDome;
+
+// Everything about one frame that is not geometry: where things go and how
+// they are shaded. The matrices follow the conventions in HillsMatrix.h.
+typedef struct
+{
+	matrix_float4x4 view;
+	matrix_float4x4 terrainModel;
+	matrix_float4x4 skyModel;
+
+	// The terrain drawn as lines, and no sky.
+	BOOL wireframe;
+
+	// Exponential-squared fog, as GL_EXP2: a fragment keeps
+	// exp(-(fogDensity * distance)^2) of its own colour.
+	BOOL fog;
+	float fogDensity;
+	float fogColour[4];
+} HillsFrame;
 
 @interface Scene : NSObject
 {
@@ -33,15 +51,22 @@
 	float mHillsHeight;
 	float mLookAhead;
 	float mCameraHeight;
-	GLsizei mGridSize;
+	int mGridSize;
 	float mFogDensity;
-	GLfloat mFogColour[4];
+	float mFogColour[4];
 }
 
 - (instancetype) init;
-- (void) setViewportRect:(NSRect)bounds;
 - (void) animate;
-- (void) render;
+
+// Steps the animation if it is running, and describes the frame to draw.
+- (HillsFrame) nextFrame;
+
+// The geometry, each built the first time it is asked for. The sky is not
+// drawn in wireframe, so a scene that has only ever been wireframe never
+// builds one.
+- (HeightField *) heightField;
+- (SkyDome *) skyDome;
 - (void) setWireFrame:(bool)wireframe;
 - (BOOL) getWireFrame;
 - (void) setAnimationSpeed: (float)speed;

@@ -18,8 +18,6 @@
 
 @interface HeightField (PrivateMethods)
 - (void)loadImage:(NSString *)path;
-- (void)loadDetailTexture:(NSString*)filename;
-- (void)loadLightingTexture:(NSString*)filename;
 @end
 
 @implementation HeightField
@@ -27,7 +25,7 @@
 + (HeightField *)heightFieldWithFile:	(NSString *)filename
 									detailTexture: (NSString *)detailTexture
 									lightTexture: (NSString *)lightTexture
-									gridsize:(GLsizei) gridsize
+									gridsize:(int) gridsize
 {
 	HeightField *heightField = [[HeightField alloc] init];
 	
@@ -37,8 +35,8 @@
 	
 		[heightField makeHeightField:gridsize];
 		
-		[heightField loadDetailTexture: detailTexture];
-		[heightField loadLightingTexture: lightTexture];
+		heightField->mDetailTextureName = [detailTexture copy];
+		heightField->mLightTextureName = [lightTexture copy];
 	}
 	
     return heightField;
@@ -51,24 +49,7 @@
 
 - (id)init
 {
-	mListId = 0;
 	return [super init];
-}
-
-- (void)loadDetailTexture:(NSString*)filename
-{
-	if(filename != nil)
-	{
-		mDetailTexture = [GLKTextureLoader textureWithContentsOfFile:[[NSBundle bundleForClass:self.class] pathForResource:filename.stringByDeletingPathExtension ofType:filename.pathExtension] options:@{@"GLKTextureLoaderGenerateMipmaps": @YES} error:NULL];
-	}
-}
-
-- (void)loadLightingTexture:(NSString*)filename
-{
-	if(filename != nil)
-	{
-		mLightTexture = [GLKTextureLoader textureWithContentsOfFile:[[NSBundle bundleForClass:self.class] pathForResource:filename.stringByDeletingPathExtension ofType:filename.pathExtension] options:@{@"GLKTextureLoaderGenerateMipmaps": @YES} error:NULL];
-	}
 }
 
 - (void) loadImage:(NSString *)path
@@ -92,7 +73,7 @@
 	}
 }
 
-- (void)makeHeightField:(GLsizei)gridsize
+- (void)makeHeightField:(int)gridsize
 {
     NSBitmapImageRep *bitmap;
 
@@ -104,23 +85,28 @@
 	}
 	else
 	{
-		GLubyte *srcBuffer = (GLubyte*)[bitmap bitmapData];
-		
+		[self makeHeightFieldFromBytes:[bitmap bitmapData] pixelsWide:(int)[bitmap pixelsWide] gridsize:gridsize];
+	}
+}
+
+- (void)makeHeightFieldFromBytes:(const unsigned char *)srcBuffer pixelsWide:(int)pixelsWide gridsize:(int)gridsize
+{
+	{
 		// size is the number of vertex in a row in the resulting mesh
 		// for example, we can have a 1024x1024 map but we want a 64x64 mesh
 		// so we need to subsample the map
-		GLsizei thegridsize = gridsize;
+		int thegridsize = gridsize;
 		
-		float step = (float)[bitmap pixelsWide] / (float)gridsize;
+		float step = (float)pixelsWide / (float)gridsize;
 		
 		if (step < 1)
 		{
-			thegridsize = (GLsizei)[bitmap pixelsWide];
+			thegridsize = pixelsWide;
 			step = 1;
 		}
 
-		float lighttex_delta = 1.0f / (int)[bitmap pixelsWide];
-		float detailtex_delta = 32.0f / (int)[bitmap pixelsWide];
+		float lighttex_delta = 1.0f / pixelsWide;
+		float detailtex_delta = 32.0f / pixelsWide;
 		
 		struct vertex v;
 		int i = 0;
@@ -133,7 +119,7 @@
 
 		mVertices = (struct vertex *)malloc(sizeof(struct vertex) * mNumberOfVertices);
 
-		GLsizei x, y;
+		int x, y;
 		for (y=0; y < thegridsize; y++) {
 			for (x=0; x < thegridsize; x++) {
 				i = y*thegridsize + x;
@@ -141,7 +127,7 @@
 				v.z = ( (float) y / (float) thegridsize - 0.5f);
 				int x_pixel = (int) (((float)x * step) + 0.5);
 				int y_pixel = (int) (((float)y * step) + 0.5);
-				int index = (y_pixel * (int)[bitmap pixelsWide]) + x_pixel;
+				int index = (y_pixel * pixelsWide) + x_pixel;
 				v.y = (float)(srcBuffer[index])/256.0f;
 				v.u0 = (float)x*step        * detailtex_delta;
 				v.v0 = 1.0f - (float)y*step * detailtex_delta;
@@ -157,7 +143,7 @@
 		if(mIndices)
 			free(mIndices);
 			
-		mIndices = (GLuint *)malloc(sizeof(GLuint) * mNumberOfIndices);
+		mIndices = (uint32_t *)malloc(sizeof(uint32_t) * mNumberOfIndices);
 		int j = 0;
 		for (y=0; y < thegridsize-1; y++)
 		{
@@ -172,97 +158,48 @@
 				mIndices[j++] = i+1;
 			}
 		}
+
+		mGeometryGeneration++;
 	}
 }
 
-- (void)render: (BOOL)wireframe
+- (const struct vertex *)vertices
 {
-    if (mListId)
-	{
-        glCallList (mListId);
-        return;
-    }
-	else
-	{
-		mListId = 1;
-		glNewList (mListId, GL_COMPILE_AND_EXECUTE);
-
-		if(wireframe)
-		{
-			glEnable (GL_POLYGON_OFFSET_LINE);
-			glPolygonMode (GL_FRONT_AND_BACK, GL_LINE);
-		}
-		else
-		{
-			glEnable (GL_POLYGON_OFFSET_FILL);
-			glPolygonMode (GL_FRONT_AND_BACK, GL_FILL);
-		}
-
-		glVertexPointer (3, GL_FLOAT, sizeof(struct vertex), &mVertices[0].x);
-
-		// Needs GL_ARB_multitexture
-		// Texture Unit 0
-		glActiveTextureARB (GL_TEXTURE0_ARB);
-		glClientActiveTextureARB (GL_TEXTURE0_ARB);
-		glEnable (GL_TEXTURE_2D);
-
-		glTexCoordPointer (2, GL_FLOAT, sizeof(struct vertex), &mVertices[0].u0);
-		glBindTexture (GL_TEXTURE_2D, mDetailTexture.name);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);	// change the default properites GLKit sets for wrapping
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glEnableClientState (GL_TEXTURE_COORD_ARRAY);
-		glEnableClientState (GL_VERTEX_ARRAY);
-
-		// Texture Unit 1
-		glActiveTextureARB(GL_TEXTURE1_ARB);
-		glClientActiveTextureARB(GL_TEXTURE1_ARB);
-		glEnable (GL_TEXTURE_2D);
-
-		// Set up the blending of the 2 textures
-		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-
-		glTexCoordPointer (2, GL_FLOAT, sizeof(struct vertex), &mVertices[0].u1);
-		glBindTexture (GL_TEXTURE_2D, mLightTexture.name);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glEnableClientState (GL_TEXTURE_COORD_ARRAY);
-		glEnableClientState (GL_VERTEX_ARRAY);
-
-		// Render the Terrain
-		glDrawElements(GL_TRIANGLES, mNumberOfIndices, GL_UNSIGNED_INT, mIndices);
-
-		// Switch off Texture Unit 1
-		glDisable (GL_TEXTURE_2D);
-		glDisableClientState (GL_VERTEX_ARRAY);
-		glDisableClientState (GL_TEXTURE_COORD_ARRAY);
-
-		// Half-switch off of Texture Unit 0
-		glActiveTextureARB (GL_TEXTURE0_ARB);
-		glClientActiveTextureARB (GL_TEXTURE0_ARB);
-		glDisable(GL_TEXTURE_2D);
-		glDisableClientState (GL_TEXTURE_COORD_ARRAY);
-		glDisableClientState (GL_VERTEX_ARRAY);
-
-		// Disable texture binding
-		//glBindTexture (GL_TEXTURE_2D, -1);
-
-		glEndList();
-	}
+	return mVertices;
 }
 
-- (void)deleteList
+- (int)vertexCount
 {
-	if(mListId != 0)
-	{
-		glDeleteLists( mListId, 1 );
-		mListId = 0;
-	}
+	return mNumberOfVertices;
+}
+
+- (const uint32_t *)indices
+{
+	return mIndices;
+}
+
+- (int)indexCount
+{
+	return mNumberOfIndices;
+}
+
+- (unsigned int)geometryGeneration
+{
+	return mGeometryGeneration;
+}
+
+- (NSString *)detailTextureName
+{
+	return mDetailTextureName;
+}
+
+- (NSString *)lightTextureName
+{
+	return mLightTextureName;
 }
 
 - (void)dealloc
 {
-	[self deleteList];
-
 	if(mVertices)
 		free(mVertices);
 	

@@ -32,7 +32,6 @@
 	{
 		Vertices = nil;
 		NumVertices = 0;
-		mListId = 0;
     }
 	
     return self;
@@ -196,63 +195,18 @@
 
 }
 
-- (void) renderSkyDome
+- (const SKYDOME_VERTEX *) vertices
 {
-    if (mListId != 0)
-	{
-        glCallList (mListId);
-        return;
-    }
-	else
-	{
-		mListId = 2;
-		glNewList (mListId, GL_COMPILE_AND_EXECUTE);
-
-		glTranslatef(0.0f, -5.0f, 0.0f);
-		glRotatef(270, 1.0f, 0.0f, 0.0f);
-
-		float start_colour[3] = {0.6f, 0.8f, 0.98f};
-		float end_colour[3] = {0.067f, 0.196f, 0.541f};
-
-		glShadeModel(GL_SMOOTH);    
-		glBegin(GL_TRIANGLE_STRIP);
-		
-		int i;
-		for (i=0; i < NumVertices; i++)
-		{
-			float percentage = Vertices[i].z / 40.0f;
-			
-			float red = ((end_colour[0] - start_colour[0]) * percentage) + start_colour[0];
-			float green = ((end_colour[1] - start_colour[1]) * percentage) + start_colour[1];
-			float blue = ((end_colour[2] - start_colour[2]) * percentage) + start_colour[2];
-			
-			glColor3f(red, green, blue);
-
-			//glTexCoord2f(Vertices[i].u, Vertices[i].v);
-			glVertex3f(Vertices[i].x, Vertices[i].y, Vertices[i].z);
-		}
-
-		//glShadeModel(GL_FLAT);
-		glColor3f(1.0f, 1.0f, 1.0f);
-		glEnd();
-
-		glEndList();
-	}
+	return Vertices;
 }
 
-- (void)deleteList
+- (int) vertexCount
 {
-	if(mListId != 0)
-	{
-		glDeleteLists( mListId, 1 );
-		mListId = 0;
-	}
+	return NumVertices;
 }
 
 - (void) dealloc
 {
-	[self deleteList];
-
 	if (Vertices)
 	{
 		free(Vertices);
@@ -261,3 +215,18 @@
 }
 
 @end
+
+void SkyDomeColour(float height, float rgb[3])
+{
+	static const float start_colour[3] = {0.6f, 0.8f, 0.98f};
+	static const float end_colour[3] = {0.067f, 0.196f, 0.541f};
+
+	float percentage = height / 40.0f;
+
+	int i;
+	for (i = 0; i < 3; i++)
+	{
+		float channel = ((end_colour[i] - start_colour[i]) * percentage) + start_colour[i];
+		rgb[i] = channel < 0.0f ? 0.0f : (channel > 1.0f ? 1.0f : channel);
+	}
+}

@@ -17,10 +17,12 @@
 #import <Cocoa/Cocoa.h>
 
 @class Scene;
+@class HillsGLRenderer;
 
 @interface HillsOpenGLView : NSOpenGLView
 {
     Scene *scene;
+    HillsGLRenderer *renderer;
     IBOutlet NSResponder *controller;
 	bool mWireFrame;
 	float mSpeed;
@@ -33,6 +35,11 @@
 - (id)initWithFrame:(NSRect)frameRect FSAA:(BOOL)useFSAA;
 
 - (Scene *)getScene;
+
+// Both act on whichever OpenGL context is current, as the scene's own methods
+// of these names did before the renderer was split out of it.
+- (void)setViewportRect:(NSRect)bounds;
+- (void)renderScene;
 - (void)setWireFrame:(bool)wireframe;
 - (void)setRender:(bool)render;
 
