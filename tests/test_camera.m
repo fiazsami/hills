@@ -205,3 +205,25 @@ TEST(view_matrix_keeps_world_y_up)
     CHECK_NEAR(above.y, 1.0f, kTol);
     CHECK_NEAR(above.z, -5.0f, kTol);
 }
+
+TEST(moving_a_camera_that_sits_on_its_lookat_goes_nowhere)
+{
+    /* There is no direction to move in, and the normalize helper returns a
+     * zero vector as it found it instead of dividing by its length. So the
+     * camera stays put -- and, more to the point, stays finite: without that
+     * guard every coordinate would become NaN and never recover. */
+    Camera *camera = [[Camera alloc] init];
+    [camera lookAt_x:2.0f y:3.0f z:4.0f];
+    [camera positionAt_x:2.0f y:3.0f z:4.0f];
+
+    [camera moveForwards:1.5f];
+    CHECK_NEAR([camera getDistance], 0.0f, kTol);
+
+    /* Still where it was: a fresh look-at point is the expected distance off. */
+    [camera lookAt_x:2.0f y:3.0f z:9.0f];
+    CHECK_NEAR([camera getDistance], 5.0f, kTol);
+
+    [camera lookAt_x:2.0f y:3.0f z:4.0f];
+    [camera moveBackwards:1.5f];
+    CHECK_NEAR([camera getDistance], 0.0f, kTol);
+}

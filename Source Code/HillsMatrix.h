@@ -31,7 +31,9 @@ extern "C" {
 #endif
 
 // What gluPerspective multiplies onto the stack. Takes doubles and narrows at
-// the end, as gluPerspective does.
+// the end, as gluPerspective does. A request with no answer -- a zero aspect
+// ratio, a zero field of view, or near and far planes that coincide -- yields
+// the identity, where gluPerspective would have multiplied by nothing.
 matrix_float4x4 HillsPerspective(double fovyDegrees, double aspect, double zNear, double zFar);
 
 // What gluLookAt multiplies onto the stack. A degenerate request -- eye and

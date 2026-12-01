@@ -18,10 +18,14 @@
 
 @class Scene;
 
-// Draws a Scene with OpenGL. This is the only place in Hills that makes a
-// drawing call: the scene, the height field, the sky dome and the camera
-// describe what to draw and compute where it goes, and this turns that into
-// GL state. Both methods act on whichever OpenGL context is current.
+// Draws a Scene with OpenGL. The scene, the height field, the sky dome and the
+// camera describe what to draw and compute where it goes, and this turns that
+// into GL state. Both methods act on whichever OpenGL context is current.
+//
+// It is the only place the scene is drawn, but not yet the only OpenGL in
+// Hills: -[HillsOpenGLView drawRect:] clears the frame itself when rendering
+// is switched off, and -[MainController selectFullScreen:] clears on its way
+// out of the old full-screen path. Both hosts also own their contexts.
 @interface HillsGLRenderer : NSObject
 
 // Sets the viewport and a 30 degree perspective projection to match. Acts at

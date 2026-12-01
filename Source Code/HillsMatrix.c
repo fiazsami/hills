@@ -21,8 +21,15 @@
 matrix_float4x4 HillsPerspective(double fovyDegrees, double aspect, double zNear, double zFar)
 {
 	double radians = fovyDegrees / 2.0 * M_PI / 180.0;
-	double cotangent = cos(radians) / sin(radians);
+	double sine = sin(radians);
 	double deltaZ = zFar - zNear;
+
+	// gluPerspective returns without touching the stack for these, which
+	// leaves whatever was there -- the identity, as it was used here.
+	if (deltaZ == 0.0 || sine == 0.0 || aspect == 0.0)
+		return matrix_identity_float4x4;
+
+	double cotangent = cos(radians) / sine;
 
 	matrix_float4x4 m = {{
 		{ (float)(cotangent / aspect), 0.0f, 0.0f, 0.0f },

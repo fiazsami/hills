@@ -76,6 +76,25 @@ TEST(perspective_puts_the_edge_of_the_field_of_view_at_the_edge_of_clip_space)
     CHECK_NEAR(corner.y / corner.w, 1.0f, 1e-4f);
 }
 
+TEST(perspective_with_no_answer_is_the_identity)
+{
+    /* CHARACTERIZATION. gluPerspective returns without multiplying when the
+     * aspect ratio is zero, the planes coincide, or the field of view is
+     * zero, leaving the identity projection that was there. A view resized
+     * to zero width asks for exactly the first of those, and the alternative
+     * is a matrix of infinities handed to the renderer. */
+    const matrix_float4x4 cases[] = {
+        HillsPerspective(30.0, 0.0, 0.1, 1000.0),
+        HillsPerspective(30.0, 1.6, 5.0, 5.0),
+        HillsPerspective(0.0, 1.6, 0.1, 1000.0),
+    };
+
+    for (int i = 0; i < 3; i++)
+        for (int c = 0; c < 4; c++)
+            for (int r = 0; r < 4; r++)
+                CHECK_NEAR(cases[i].columns[c][r], c == r ? 1.0f : 0.0f, 0.0f);
+}
+
 TEST(look_at_down_minus_z_from_the_origin_is_the_identity)
 {
     /* Eye space looks down -z with +y up, so asking for exactly that view
