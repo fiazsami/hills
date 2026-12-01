@@ -14,7 +14,6 @@
 //	along with Hills; if not, write to the Free Software
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
-#import <OpenGL/glu.h>
 #import <Cocoa/Cocoa.h>
 
 typedef struct
@@ -28,11 +27,20 @@ typedef struct
 {
 	SKYDOME_VERTEX *Vertices;
 	int NumVertices;
-	GLuint mListId;
 }
 
 - (void) generateDome;
-- (void) renderSkyDome;
-- (void)deleteList;
+
+// The dome as one triangle strip, in the order generateDome wrote it. Both are
+// empty until generateDome has run.
+- (const SKYDOME_VERTEX *) vertices;
+- (int) vertexCount;
 
 @end
+
+// The colour of the sky at a given height up the dome -- a vertex's z, before
+// the dome is stood upright. It fades from a pale blue at the rim to a deep
+// one 40 units up and keeps going past that, so each channel is clamped to
+// [0, 1]: OpenGL clamped a vertex colour before interpolating it, and a
+// renderer that does not would draw the top of the sky differently.
+void SkyDomeColour(float height, float rgb[3]);

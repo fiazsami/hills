@@ -169,3 +169,61 @@ TEST(move_backwards_reverses_a_move_forwards_in_position)
     CHECK_NEAR(advanced, 3.0f, kTol);
     CHECK_NEAR([camera getDistance], 3.0f, kTol);
 }
+
+TEST(view_matrix_brings_the_position_to_the_origin_and_the_lookat_ahead)
+{
+    /* The camera's two points are all a view matrix is made from: the
+     * position becomes the eye, at the origin, and the look-at point sits
+     * straight ahead on -z at the camera's distance. */
+    Camera *camera = [[Camera alloc] init];
+    [camera lookAt_x:1.0f y:2.0f z:3.0f];
+    [camera positionAt_x:4.0f y:2.0f z:7.0f];
+
+    matrix_float4x4 view = [camera viewMatrix];
+    simd_float4 eye = simd_mul(view, simd_make_float4(4.0f, 2.0f, 7.0f, 1.0f));
+    simd_float4 target = simd_mul(view, simd_make_float4(1.0f, 2.0f, 3.0f, 1.0f));
+
+    CHECK_NEAR(eye.x, 0.0f, kTol);
+    CHECK_NEAR(eye.y, 0.0f, kTol);
+    CHECK_NEAR(eye.z, 0.0f, kTol);
+
+    CHECK_NEAR(target.x, 0.0f, kTol);
+    CHECK_NEAR(target.y, 0.0f, kTol);
+    CHECK_NEAR(target.z, -5.0f, kTol);
+}
+
+TEST(view_matrix_keeps_world_y_up)
+{
+    /* The up vector is fixed at +y. From a level camera, a point directly
+     * above the look-at point must appear directly above the centre of the
+     * view, not beside or below it. */
+    Camera *camera = cameraAt(0.0f, 0.0f, 5.0f);
+
+    simd_float4 above = simd_mul([camera viewMatrix], simd_make_float4(0.0f, 1.0f, 0.0f, 1.0f));
+
+    CHECK_NEAR(above.x, 0.0f, kTol);
+    CHECK_NEAR(above.y, 1.0f, kTol);
+    CHECK_NEAR(above.z, -5.0f, kTol);
+}
+
+TEST(moving_a_camera_that_sits_on_its_lookat_goes_nowhere)
+{
+    /* There is no direction to move in, and the normalize helper returns a
+     * zero vector as it found it instead of dividing by its length. So the
+     * camera stays put -- and, more to the point, stays finite: without that
+     * guard every coordinate would become NaN and never recover. */
+    Camera *camera = [[Camera alloc] init];
+    [camera lookAt_x:2.0f y:3.0f z:4.0f];
+    [camera positionAt_x:2.0f y:3.0f z:4.0f];
+
+    [camera moveForwards:1.5f];
+    CHECK_NEAR([camera getDistance], 0.0f, kTol);
+
+    /* Still where it was: a fresh look-at point is the expected distance off. */
+    [camera lookAt_x:2.0f y:3.0f z:9.0f];
+    CHECK_NEAR([camera getDistance], 5.0f, kTol);
+
+    [camera lookAt_x:2.0f y:3.0f z:4.0f];
+    [camera moveBackwards:1.5f];
+    CHECK_NEAR([camera getDistance], 0.0f, kTol);
+}

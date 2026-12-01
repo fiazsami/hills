@@ -21,6 +21,7 @@
 #import "Camera.h"
 
 #import <OpenGL/OpenGL.h>
+#import <OpenGL/gl.h>
 
 static NSString* ToolbarIdentifier = @"Toolbar Identifier";
 static NSString* FullScreenToolbarItemIdentifier = @"FullScreen Item Identifier";
@@ -139,7 +140,6 @@ static NSString* PrefsToolbarItemIdentifier = @"Prefs Item Identifier";
 		return;
 	}
 	
-    Scene *scene = [mOpenGLView getScene];
     CGLContextObj cglContext;
     CGDisplayErr err;
     GLint oldSwapInterval;
@@ -232,7 +232,7 @@ static NSString* PrefsToolbarItemIdentifier = @"Prefs Item Identifier";
 
     // Tell the scene the dimensions of the area it's going to render to, so it
 	// can set up an appropriate viewport and viewing transformation.
-    [scene setViewportRect:NSMakeRect(0, 0, CGDisplayPixelsWide(kCGDirectMainDisplay),
+    [mOpenGLView setViewportRect:NSMakeRect(0, 0, CGDisplayPixelsWide(kCGDirectMainDisplay),
 									CGDisplayPixelsHigh(kCGDirectMainDisplay))];
 
     // Now that we've got the screen, we enter a loop in which we alternately
@@ -265,7 +265,7 @@ static NSString* PrefsToolbarItemIdentifier = @"Prefs Item Identifier";
 				}
 			}
 			
-			[scene render];
+			[mOpenGLView renderScene];
 			
 			[fullScreenContext flushBuffer];
 		}

@@ -15,3 +15,6 @@ Hills.xcodeproj/xcuserdata
 
 # Build tree for the tests workflow in .github/workflows/
 .ci-build/
+
+# Scratch tree for tools/seamcheck.sh
+.seam-build/

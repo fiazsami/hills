@@ -15,8 +15,8 @@
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #import "Scene.h"
-#import <OpenGL/glu.h>
 #import "Camera.h"
+#import "HillsMatrix.h"
 #import "HeightField.h"
 #import "SkyDome.h"
 
@@ -73,28 +73,12 @@ static NSTimeInterval sLastFrameTime = 0.0;
 
 - (void)setWireFrame:(bool)wireframe
 {
-	if(wireframe != mWireFrame)
-	{
-		[mHeightField deleteList];
-		mWireFrame = wireframe;
-	}
+	mWireFrame = wireframe;
 }
 
 - (BOOL)getWireFrame
 {
     return mWireFrame;
-}
-
-- (void)setViewportRect:(NSRect)bounds
-{
-    glViewport((GLfloat)bounds.origin.x, (GLfloat)bounds.origin.y, (GLfloat)bounds.size.width, (GLfloat)bounds.size.height);
-
-    glMatrixMode( GL_PROJECTION );
-    glLoadIdentity();
-    gluPerspective( 30, bounds.size.width / bounds.size.height, 0.1, 1000.0 );
-
-    glMatrixMode( GL_MODELVIEW );
-    glLoadIdentity();
 }
 
 - (void)animate
@@ -128,83 +112,48 @@ static NSTimeInterval sLastFrameTime = 0.0;
 	eyeX = cos(smTime)*radius;
 	eyeZ = sin(1.7*smTime)*radius;
 
-    glPushMatrix();
-
 	[mCamera lookAt_x:(float)centerX y:(float)centerY z:(float)centerZ];
 	[mCamera positionAt_x:(float)eyeX y:(float)eyeY z:(float)eyeZ];
-
-    glPopMatrix();
 }
 
-- (void)render
+- (HillsFrame)nextFrame
 {
 	if(mAnimate)
 		[self animate];
-		
-    glEnable( GL_DEPTH_TEST );
-    glDisable (GL_LIGHTING);
 
-	if(mFogDensity >= 0.01)
-	{
-		glEnable (GL_FOG);
-		glFogi (GL_FOG_MODE, GL_EXP2);
-		glFogfv (GL_FOG_COLOR, mFogColour);
-		glFogf (GL_FOG_DENSITY, (GLfloat) mFogDensity);
-		glHint (GL_FOG_HINT, GL_NICEST);
-	}
-	else
-	{
-		glDisable (GL_FOG);
-	}
-	
-    // Set up texturing parameters.
-    glTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
-    glEnable( GL_TEXTURE_2D );
+	HillsFrame frame;
 
-    // Clear the framebuffer.
-    glClearColor( 0, 0, 0, 0 );
-    glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
-    
-	glDisable(GL_CULL_FACE);
+	frame.view = [mCamera viewMatrix];
+	frame.terrainModel = HillsTerrainModel(mHillsHeight);
+	frame.skyModel = HillsSkyModel();
+	frame.wireframe = mWireFrame;
+	frame.fog = (mFogDensity >= 0.01);
+	frame.fogDensity = mFogDensity;
+	memcpy(frame.fogColour, mFogColour, sizeof(frame.fogColour));
 
-	glPushMatrix(); // Level 1
+	return frame;
+}
 
- 	[mCamera render];
-
+- (HeightField *)heightField
+{
 	if(mHeightField == nil)
 	{
 		mHeightField = [HeightField heightFieldWithFile:@"heightmap.png"
 			detailTexture:@"grass.jpg" lightTexture:@"lightmap.png" gridsize:mGridSize];
 	}
-	
-	glPushMatrix(); // Level 2
 
-	glTranslatef(0, - mHillsHeight * 0.5f, 0);
- 	glScalef (100.0f, mHillsHeight, 100.0f);
-	[mHeightField render:mWireFrame];
+	return mHeightField;
+}
 
-    glPopMatrix(); // Level 2
-    
-	if(!mWireFrame)
+- (SkyDome *)skyDome
+{
+	if(mSkyDome == nil)
 	{
-		if(mSkyDome == nil)
-		{
-			mSkyDome = [[SkyDome alloc] init];
-			[mSkyDome generateDome];
-		}
-
-		glPushMatrix(); // Level 2
-
-		[mSkyDome renderSkyDome];
-		
-		glPopMatrix(); // Level 2
+		mSkyDome = [[SkyDome alloc] init];
+		[mSkyDome generateDome];
 	}
 
-	glPopMatrix(); // Level 1
-	
-    // Flush out any unfinished rendering before swapping.
-    glFinish();
-
+	return mSkyDome;
 }
 
 - (void)setAnimationSpeed: (float)speed
@@ -253,7 +202,6 @@ static NSTimeInterval sLastFrameTime = 0.0;
 	{
 		mGridSize = gridsize;
 		[mHeightField makeHeightField: mGridSize];
-		[mHeightField deleteList];
 	}
 }
 

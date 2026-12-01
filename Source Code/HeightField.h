@@ -14,9 +14,7 @@
 //	along with Hills; if not, write to the Free Software
 //	Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
-#import <OpenGL/glu.h>
 #import <Cocoa/Cocoa.h>
-#import <GLKit/GLKit.h>
 
 @class Texture;
 
@@ -34,28 +32,49 @@ struct vertex
 @interface HeightField : NSObject
 {
 	struct vertex *mVertices;
-	GLsizei mNumberOfVertices;
+	int mNumberOfVertices;
 	
-	GLuint *mIndices;
+	uint32_t *mIndices;
 	int mNumberOfIndices;
 	
 	NSImage *mHeightImage;
 	
-	GLKTextureInfo *mDetailTexture;
-	GLKTextureInfo *mLightTexture;
+	NSString *mDetailTextureName;
+	NSString *mLightTextureName;
 	
-	GLuint mListId;
+	unsigned int mGeometryGeneration;
 }
 
 + (HeightField *)heightFieldWithFile:	(NSString *)filename
 									detailTexture: (NSString *)detailTexture
 									lightTexture: (NSString *)lightTexture
-									gridsize:(GLsizei) gridsize;
+									gridsize:(int) gridsize;
 - (id)init;
-- (void)render: (BOOL)wireframe;
-- (void)deleteList;
 - (void)dealloc;
 - (NSImage *) heightImage;
-- (void)makeHeightField:(GLsizei)gridsize;
+
+// Rebuilds the mesh from the height image at a new grid size.
+- (void)makeHeightField:(int)gridsize;
+
+// The mesh-building half of makeHeightField:, on its own so that it can be
+// given a height map directly. bytes is read as one byte per pixel, pixelsWide
+// to a row, and as a square.
+- (void)makeHeightFieldFromBytes:(const unsigned char *)bytes pixelsWide:(int)pixelsWide gridsize:(int)gridsize;
+
+// The mesh: a square grid of vertices in x and z, each from -0.5 up to but not
+// reaching 0.5, heights in [0, 1), and the indices of two triangles per cell.
+- (const struct vertex *)vertices;
+- (int)vertexCount;
+- (const uint32_t *)indices;
+- (int)indexCount;
+
+// Goes up every time the mesh is rebuilt, so that whatever is drawing it can
+// tell its own copy has gone stale.
+- (unsigned int)geometryGeneration;
+
+// File names of the two textures the mesh is drawn with: u0/v0 address the
+// detail texture and u1/v1 the light map. Either may be nil.
+- (NSString *)detailTextureName;
+- (NSString *)lightTextureName;
 
 @end

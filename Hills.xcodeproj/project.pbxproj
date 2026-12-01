@@ -9,6 +9,10 @@
 /* Begin PBXBuildFile section */
 		8304E91A09F0FFFE00C7AFEB /* Camera.m in Sources */ = {isa = PBXBuildFile; fileRef = 8304E91909F0FFFE00C7AFEB /* Camera.m */; };
 		8304E91B09F0FFFE00C7AFEB /* Camera.m in Sources */ = {isa = PBXBuildFile; fileRef = 8304E91909F0FFFE00C7AFEB /* Camera.m */; };
+		5A11E0052EF0000100A1B2C3 /* HillsMatrix.c in Sources */ = {isa = PBXBuildFile; fileRef = 5A11E0022EF0000100A1B2C3 /* HillsMatrix.c */; };
+		5A11E0062EF0000100A1B2C3 /* HillsMatrix.c in Sources */ = {isa = PBXBuildFile; fileRef = 5A11E0022EF0000100A1B2C3 /* HillsMatrix.c */; };
+		5A11E0072EF0000100A1B2C3 /* HillsGLRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A11E0042EF0000100A1B2C3 /* HillsGLRenderer.m */; };
+		5A11E0082EF0000100A1B2C3 /* HillsGLRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A11E0042EF0000100A1B2C3 /* HillsGLRenderer.m */; };
 		8305B7F309FCE33C000A8C93 /* SkyDome.m in Sources */ = {isa = PBXBuildFile; fileRef = 8305B7F209FCE33C000A8C93 /* SkyDome.m */; };
 		8305B7F409FCE33D000A8C93 /* SkyDome.m in Sources */ = {isa = PBXBuildFile; fileRef = 8305B7F209FCE33C000A8C93 /* SkyDome.m */; };
 		832B872609F6B427004C7376 /* hillsprefs.png in Resources */ = {isa = PBXBuildFile; fileRef = 832B872509F6B427004C7376 /* hillsprefs.png */; };
@@ -59,6 +63,10 @@
 		29B97325FDCFA39411CA2CEA /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = /System/Library/Frameworks/Foundation.framework; sourceTree = "<absolute>"; };
 		8304E91809F0FFFE00C7AFEB /* Camera.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Camera.h; path = "Source Code/Camera.h"; sourceTree = "<group>"; };
 		8304E91909F0FFFE00C7AFEB /* Camera.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = Camera.m; path = "Source Code/Camera.m"; sourceTree = "<group>"; };
+		5A11E0012EF0000100A1B2C3 /* HillsMatrix.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HillsMatrix.h; path = "Source Code/HillsMatrix.h"; sourceTree = "<group>"; };
+		5A11E0022EF0000100A1B2C3 /* HillsMatrix.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = HillsMatrix.c; path = "Source Code/HillsMatrix.c"; sourceTree = "<group>"; };
+		5A11E0032EF0000100A1B2C3 /* HillsGLRenderer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HillsGLRenderer.h; path = "Source Code/HillsGLRenderer.h"; sourceTree = "<group>"; };
+		5A11E0042EF0000100A1B2C3 /* HillsGLRenderer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HillsGLRenderer.m; path = "Source Code/HillsGLRenderer.m"; sourceTree = "<group>"; };
 		8305B7F109FCE33C000A8C93 /* SkyDome.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SkyDome.h; path = "Source Code/SkyDome.h"; sourceTree = "<group>"; };
 		8305B7F209FCE33C000A8C93 /* SkyDome.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SkyDome.m; path = "Source Code/SkyDome.m"; sourceTree = "<group>"; };
 		832B872509F6B427004C7376 /* hillsprefs.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = hillsprefs.png; path = Resources/hillsprefs.png; sourceTree = "<group>"; };
@@ -252,6 +260,10 @@
 			children = (
 				8304E91809F0FFFE00C7AFEB /* Camera.h */,
 				8304E91909F0FFFE00C7AFEB /* Camera.m */,
+				5A11E0012EF0000100A1B2C3 /* HillsMatrix.h */,
+				5A11E0022EF0000100A1B2C3 /* HillsMatrix.c */,
+				5A11E0032EF0000100A1B2C3 /* HillsGLRenderer.h */,
+				5A11E0042EF0000100A1B2C3 /* HillsGLRenderer.m */,
 				83642E3009DDECB70060F3C4 /* Scene.h */,
 				83642E2F09DDECB70060F3C4 /* Scene.m */,
 				8305B7F109FCE33C000A8C93 /* SkyDome.h */,
@@ -376,6 +388,8 @@
 				83642E3E09DDED120060F3C4 /* HillsOpenGLView.m in Sources */,
 				83642E8809DDEF9B0060F3C4 /* main.m in Sources */,
 				8304E91B09F0FFFE00C7AFEB /* Camera.m in Sources */,
+				5A11E0062EF0000100A1B2C3 /* HillsMatrix.c in Sources */,
+				5A11E0082EF0000100A1B2C3 /* HillsGLRenderer.m in Sources */,
 				8305B7F409FCE33D000A8C93 /* SkyDome.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -390,6 +404,8 @@
 				83642E3709DDECB70060F3C4 /* HeightField.m in Sources */,
 				83642E4009DDED120060F3C4 /* HillsOpenGLView.m in Sources */,
 				8304E91A09F0FFFE00C7AFEB /* Camera.m in Sources */,
+				5A11E0052EF0000100A1B2C3 /* HillsMatrix.c in Sources */,
+				5A11E0072EF0000100A1B2C3 /* HillsGLRenderer.m in Sources */,
 				83E75C2309F55BEA00C9B5C4 /* PrefsController.m in Sources */,
 				8305B7F309FCE33C000A8C93 /* SkyDome.m in Sources */,
 			);

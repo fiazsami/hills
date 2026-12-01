@@ -229,7 +229,7 @@
 	// the three that did not, which is why only hills was blank.
 	//
 	// No viewport arithmetic is needed here. -[NSOpenGLView setFrameSize:]
-	// leads to -reshape, and HillsOpenGLView's reshape already sets the scene's
+	// leads to -reshape, and HillsOpenGLView's reshape already sets the renderer's
 	// viewport from its own bounds, converting to the backing store when
 	// wantsBestResolutionOpenGLSurface is on. The twins do that conversion in
 	// this method only because their GL views do not.
@@ -350,7 +350,7 @@
 		[mCameraHeightSlider setFloatValue:camera_height];
 		[mCameraHeightTextField setStringValue:[NSString stringWithFormat:@"%.2f ", camera_height]];
 
-		GLsizei grid_size = (GLsizei)[defaults integerForKey:GRID_SIZE_KEY];
+		int grid_size = (int)[defaults integerForKey:GRID_SIZE_KEY];
 		[mGridSizeSlider setIntValue:grid_size];
 		[mGridSizeTextField setStringValue:[NSString stringWithFormat:@"%d ", grid_size]];
 
@@ -378,9 +378,9 @@
 		NSRect frame = [glView frame];
 		//NSLog(@"%f %f", frame.size.width, frame.size.height);
 		if ([glView respondsToSelector:@selector(convertRectToBacking:)] && glView.wantsBestResolutionOpenGLSurface)
-			[[glView getScene] setViewportRect:[glView convertRectToBacking:frame]];
+			[glView setViewportRect:[glView convertRectToBacking:frame]];
 		else
-			[[glView getScene] setViewportRect:frame];
+			[glView setViewportRect:frame];
     }
     
     mIsConfiguring= NO;
@@ -517,7 +517,7 @@
 	float camera_height = [defaults floatForKey:CAMERA_HEIGHT_KEY];
 	[[glView getScene] setCameraHeight:camera_height];
 
-	GLsizei grid_size = (GLsizei)[defaults integerForKey:GRID_SIZE_KEY];
+	int grid_size = (int)[defaults integerForKey:GRID_SIZE_KEY];
 	[[glView getScene] setGridSize:grid_size];
 
 	NSArray *fog_colour_array = [defaults objectForKey:FOG_COLOUR_KEY];
@@ -701,7 +701,7 @@
 	[mCameraHeightSlider setFloatValue:camera_height];
 	[mCameraHeightTextField setStringValue:[NSString stringWithFormat:@"%.2f ", camera_height]];
 
-	GLsizei grid_size = (GLsizei)[defaults integerForKey:GRID_SIZE_KEY];
+	int grid_size = (int)[defaults integerForKey:GRID_SIZE_KEY];
 	[mGridSizeSlider setIntValue:grid_size];
 	[mGridSizeTextField setStringValue:[NSString stringWithFormat:@"%d ", grid_size]];
 
