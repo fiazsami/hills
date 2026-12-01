@@ -169,3 +169,39 @@ TEST(move_backwards_reverses_a_move_forwards_in_position)
     CHECK_NEAR(advanced, 3.0f, kTol);
     CHECK_NEAR([camera getDistance], 3.0f, kTol);
 }
+
+TEST(view_matrix_brings_the_position_to_the_origin_and_the_lookat_ahead)
+{
+    /* The camera's two points are all a view matrix is made from: the
+     * position becomes the eye, at the origin, and the look-at point sits
+     * straight ahead on -z at the camera's distance. */
+    Camera *camera = [[Camera alloc] init];
+    [camera lookAt_x:1.0f y:2.0f z:3.0f];
+    [camera positionAt_x:4.0f y:2.0f z:7.0f];
+
+    matrix_float4x4 view = [camera viewMatrix];
+    simd_float4 eye = simd_mul(view, simd_make_float4(4.0f, 2.0f, 7.0f, 1.0f));
+    simd_float4 target = simd_mul(view, simd_make_float4(1.0f, 2.0f, 3.0f, 1.0f));
+
+    CHECK_NEAR(eye.x, 0.0f, kTol);
+    CHECK_NEAR(eye.y, 0.0f, kTol);
+    CHECK_NEAR(eye.z, 0.0f, kTol);
+
+    CHECK_NEAR(target.x, 0.0f, kTol);
+    CHECK_NEAR(target.y, 0.0f, kTol);
+    CHECK_NEAR(target.z, -5.0f, kTol);
+}
+
+TEST(view_matrix_keeps_world_y_up)
+{
+    /* The up vector is fixed at +y. From a level camera, a point directly
+     * above the look-at point must appear directly above the centre of the
+     * view, not beside or below it. */
+    Camera *camera = cameraAt(0.0f, 0.0f, 5.0f);
+
+    simd_float4 above = simd_mul([camera viewMatrix], simd_make_float4(0.0f, 1.0f, 0.0f, 1.0f));
+
+    CHECK_NEAR(above.x, 0.0f, kTol);
+    CHECK_NEAR(above.y, 1.0f, kTol);
+    CHECK_NEAR(above.z, -5.0f, kTol);
+}
